@@ -1,0 +1,524 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BhashaBooks | Business Assistant</title>
+    <link rel="stylesheet" href="/app/style.css?v=20261130-voice">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">B</div>
+            <div>
+                <h2>BhashaBooks</h2>
+                <small>Your business.Your language.Just speak.</small>
+            </div>
+        </div>
+
+        <nav>
+            <button class="nav-item active" data-section="dashboard">▦ Dashboard</button>
+            <button class="nav-item" data-section="inventory">▤ Inventory</button>
+            <button class="nav-item" data-section="sales">↗ Sales</button>
+            <button class="nav-item" data-section="expenses">₹ Expenses</button>
+            <button class="nav-item" data-section="customers">♙ Customers</button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <span class="status-dot"></span>
+            Backend connection
+            <strong id="connectionStatus">Checking...</strong>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1 id="pageTitle">Dashboard</h1>
+                <p>Manage your shop, simply and smartly.</p>
+            </div>
+            <div class="topbar-actions">
+                <div class="language-picker">
+                    <button id="languageButton" class="language-button" type="button" aria-haspopup="dialog">
+                        <span id="languageNative">हिन्दी</span>
+                        <span id="languageName">Hindi</span>
+                        <span aria-hidden="true">⌄</span>
+                    </button>
+                    <div id="languagePopover" class="language-popover hidden" role="dialog" aria-label="Choose language">
+                        <input id="languageSearch" type="search" placeholder="Search language" autocomplete="off">
+                        <div id="languageList" class="language-list"></div>
+                        <small id="autoLanguageNote" class="auto-language-note hidden">
+                            Auto follows your browser language preference; it does not detect spoken language.
+                        </small>
+                    </div>
+                </div>
+                <div class="shop-profile">
+                    <div class="avatar">S</div>
+                    <span>Shop Owner</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="page-section">
+            <div class="welcome-card">
+                <div>
+                    <span class="eyebrow">BHASHABOOKS ASSISTANT</span>
+                    <h2>Your business.<br>Your language. Just speak.</h2>
+                    <p>Manage your daily shop activities from one place.</p>
+                </div>
+                <div class="welcome-icon">🎙️</div>
+            </div>
+
+            <div class="panel voice-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2 id="voiceTitle">Voice Assistant</h2>
+                        <p id="voicePrivacy">Browser speech recognition may process audio externally. Review every transaction before saving.</p>
+                    </div>
+                    <button id="voiceButton" class="primary-btn" type="button">🎙 Start speaking</button>
+                </div>
+                <form id="voiceForm" class="voice-form">
+                    <label id="voiceInputLabel" for="voiceText">Or type a command</label>
+                    <div class="voice-input-row">
+                        <input id="voiceText" type="text" placeholder="Example: Sell 5 rice packets for 250 rupees" autocomplete="off">
+                        <button id="voiceReviewButton" class="secondary-btn" type="submit">Review</button>
+                    </div>
+                </form>
+                <div id="voicePreview" class="voice-preview hidden" aria-live="polite"></div>
+            </div>
+
+            <div class="panel language-matrix-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Language Support Matrix</h2>
+                        <p>Transparent browser speech status — unvalidated does not mean tested.</p>
+                    </div>
+                </div>
+                <div id="languageMatrix" class="language-matrix"></div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span>Total Products</span>
+                    <h2 id="totalProducts">0</h2>
+                    <small>Products in inventory</small>
+                </div>
+                <div class="stat-card">
+                    <span>Stock Units</span>
+                    <h2 id="totalStock">0</h2>
+                    <small>Available units</small>
+                </div>
+                <div class="stat-card">
+                    <span>Customers</span>
+                    <h2 id="totalCustomers">0</h2>
+                    <small>Registered customers</small>
+                </div>
+                <div class="stat-card">
+                    <span>Transactions</span>
+                    <h2 id="totalTransactions">0</h2>
+                    <small>Recorded activities</small>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Recent Inventory</h2>
+                        <p>Your currently registered products</p>
+                    </div>
+                    <button class="secondary-btn" data-go="inventory">
+                        View inventory →
+                    </button>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Purchase Price</th>
+                                <th>Selling Price</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboardProducts">
+                            <tr><td colspan="4">Loading products...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+<!-- TRANSACTION HISTORY -->
+<div class="panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Recent Transactions</h2>
+            <p>Your latest recorded business activities</p>
+        </div>
+
+        <button class="secondary-btn" id="refreshTransactions">
+            ↻ Refresh
+        </button>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Payment</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody id="transactionHistory">
+                <tr>
+                    <td colspan="5">Loading transactions...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+        </section>
+
+        <!-- INVENTORY -->
+        <section id="inventory" class="page-section hidden">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Add a Product</h2>
+                        <p>Register products available in your shop.</p>
+                    </div>
+                </div>
+
+                <form id="productForm" class="form-grid">
+                    <label>
+                        Product name
+                        <input id="productName" required placeholder="e.g. Rice">
+                    </label>
+
+                    <label>
+                        Quantity
+                        <input id="productQuantity" type="number" min="0" required placeholder="50">
+                    </label>
+
+                    <label>
+                        Unit
+                        <input id="productUnit" required value="packets">
+                    </label>
+
+                    <label>
+                        Purchase price (₹)
+                        <input id="purchasePrice" type="number" min="0" step="0.01" required placeholder="40">
+                    </label>
+
+                    <label>
+                        Selling price (₹)
+                        <input id="sellingPrice" type="number" min="0" step="0.01" required placeholder="50">
+                    </label>
+
+                    <button class="primary-btn" type="submit">+ Add Product</button>
+                </form>
+                <p id="productMessage" class="message"></p>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>All Products</h2>
+                        <p>Live data from your BhashaBooks database.</p>
+                    </div>
+                    <button class="secondary-btn" id="refreshProducts">↻ Refresh</button>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Purchase Price</th>
+                                <th>Selling Price</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryProducts">
+                            <tr><td colspan="5">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        
+<!-- SALES -->
+<section id="sales" class="page-section hidden">
+
+    <div class="panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Record a Sale</h2>
+                <p>Record products sold to customers.</p>
+            </div>
+            <span>🧾 Sales Counter</span>
+        </div>
+
+        <form id="saleForm" class="form-grid">
+
+            <label>
+                Select Product
+                <select id="saleProduct" required>
+                    <option value="">Loading products...</option>
+                </select>
+            </label>
+
+            <label>
+                Quantity Sold
+                <input
+                    id="saleQuantity"
+                    type="number"
+                    min="1"
+                    required
+                    placeholder="Enter quantity"
+                >
+            </label>
+
+            <label>
+                Payment Method
+                <select id="salePayment" required>
+                    <option value="cash">Cash</option>
+                    <option value="upi">UPI</option>
+                    <option value="card">Card</option>
+                </select>
+            </label>
+
+            <button type="submit" class="primary-btn">
+                + Record Sale
+            </button>
+
+        </form>
+
+        <p id="saleMessage" class="message"></p>
+    </div>
+
+    <div class="panel">
+        <h2>How Sales Work</h2>
+        <p>
+            When a sale is recorded, BhashaBooks automatically
+            calculates the amount and updates the available stock.
+        </p>
+    </div>
+
+</section>
+
+<!-- EXPENSES -->
+<section id="expenses" class="page-section hidden">
+
+    <div class="panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Record an Expense</h2>
+                <p>Track money spent by your business.</p>
+            </div>
+            <span>💸 Expense Tracker</span>
+        </div>
+
+        <form id="expenseForm" class="form-grid">
+
+            <label>
+                Expense Description
+                <input
+                    id="expenseDescription"
+                    required
+                    maxlength="200"
+                    placeholder="e.g. Electricity bill"
+                >
+            </label>
+
+            <label>
+                Amount (₹)
+                <input
+                    id="expenseAmount"
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    required
+                    placeholder="e.g. 1500"
+                >
+            </label>
+
+            <label>
+                Payment Method
+                <select id="expensePayment" required>
+                    <option value="cash">Cash</option>
+                    <option value="upi">UPI</option>
+                    <option value="card">Card</option>
+                </select>
+            </label>
+
+            <button type="submit" class="primary-btn">
+                + Record Expense
+            </button>
+
+        </form>
+
+        <p id="expenseMessage" class="message"></p>
+    </div>
+
+    <div class="panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Expense History</h2>
+                <p>Previously recorded business expenses.</p>
+            </div>
+
+            <button class="secondary-btn" id="refreshExpenses">
+                ↻ Refresh
+            </button>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Payment</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody id="expenseHistory">
+                    <tr>
+                        <td colspan="4">Loading expenses...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+
+        
+<!-- CUSTOMERS -->
+<section id="customers" class="page-section hidden">
+
+    <div class="panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Register a Customer</h2>
+                <p>Add customers who purchase from your shop.</p>
+            </div>
+            <span>👥 Customer Manager</span>
+        </div>
+
+        <form id="customerForm" class="form-grid">
+
+            <label>
+                Customer Name
+                <input id="customerName" required
+                    maxlength="100" placeholder="e.g. Ramesh">
+            </label>
+
+            <label>
+                Phone Number
+                <input id="customerPhone" type="tel"
+                    placeholder="Optional">
+            </label>
+
+            <button type="submit" class="primary-btn">
+                + Register Customer
+            </button>
+
+        </form>
+
+        <p id="customerMessage" class="message"></p>
+    </div>
+
+    <div class="panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Record Customer Credit</h2>
+                <p>Record an amount owed by an existing customer.</p>
+            </div>
+        </div>
+
+        <form id="creditForm" class="form-grid">
+
+            <label>
+                Select Customer
+                <select id="creditCustomer" required>
+                    <option value="">Loading customers...</option>
+                </select>
+            </label>
+
+            <label>
+                Credit Amount (₹)
+                <input id="creditAmount" type="number"
+                    min="0.01" step="0.01" required
+                    placeholder="e.g. 800">
+            </label>
+
+            <button type="submit" class="primary-btn">
+                + Add Credit
+            </button>
+
+        </form>
+
+        <p id="creditMessage" class="message"></p>
+    </div>
+
+    <div class="panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Customer Directory</h2>
+                <p>View registered customers and outstanding balances.</p>
+            </div>
+
+            <button class="secondary-btn" id="refreshCustomers">
+                ↻ Refresh
+            </button>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Customer</th>
+                        <th>Phone</th>
+                        <th>Outstanding Credit</th>
+                    </tr>
+                </thead>
+
+                <tbody id="customerTable">
+                    <tr>
+                        <td colspan="4">Loading customers...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+
+        <footer>
+            BhashaBooks © 2026 · Built for Indian small businesses.
+        </footer>
+
+    </main>
+
+    <script src="/app/locales.js?v=20261130-voice"></script>
+    <script src="/app/app.js?v=20261130-voice"></script>
+</body>
+</html>
+
+
